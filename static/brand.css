@@ -1,0 +1,88 @@
+/* ============================================================
+   DIOSCURI brand override — loaded AFTER style.css via index.html.
+   - :root overrides apply to the default/dark theme (no class on
+     <html>). When the user picks a preset theme (e.g. cyberpunk),
+     that theme's class wins, which is the desired behavior.
+   - New --status-* variables are DIOSCURI-specific; no upstream theme
+     knows about them, so they persist across theme switches and are
+     used by the launcher splash + contextual badges below.
+   - This file is LOCAL customization (not upstream). Never edit
+     style.css directly — keep all branding here to minimize merge
+     conflicts when pulling upstream changes.
+   ============================================================ */
+
+:root {
+  /* --- Stronger red accent + darker blacks (user preference) --- */
+  --red: #ff3b30;                       /* was #e06c75 — Odysseus default red */
+  --accent: #ff3b30;                     /* explicit, so var(--accent, var(--red)) resolves cleanly */
+  --accent-strong: #ff5c52;
+  --accent-soft: color-mix(in srgb, var(--accent) 14%, transparent);
+
+  /* Darker backgrounds — user wanted "negro mas obscuro" */
+  --bg: #0a0a0a;                         /* was #282c34 — near-black, slight warmth */
+  --bg-surface: #141414;                 /* panels sit one step above bg */
+  --panel: #141414;                      /* keep aligned with --bg-surface */
+  --hl-bg: #1a1d23;                      /* code block bg, slightly lifted */
+
+  /* --- Semantic status colors (contextual code/tabs/processes) ---
+     Override existing utility vars so the whole app shifts at once,
+     PLUS expose DIOSCURI-named --status-* aliases for the launcher
+     and any custom rules below.                                              */
+  --color-success: #22c55e;              /* green  = listo / done     */
+  --color-brand-blue: #3b82f6;           /* blue   = en proceso / info */
+  --color-warning: #eab308;              /* yellow = alerta / plan   */
+  --color-error: #ef4444;                /* red    = error / critico */
+  --color-danger: #ef4444;
+  --color-agent-active: #22c55e;         /* "active" agent = running green */
+
+  --status-success: #22c55e;
+  --status-info: #3b82f6;
+  --status-running: #3b82f6;
+  --status-warning: #eab308;
+  --status-planning: #eab308;
+  --status-error: #ef4444;
+  --status-debug: #a855f7;                /* purple = debug / especial */
+  --status-link: #06b6d4;                /* cyan   = links / refs     */
+
+  /* Border + muted tones tuned for the darker base so they don't wash out */
+  --border: #2a2a2a;
+  --color-muted: #6b6b6b;
+  --color-muted-alt: #555;
+  --color-subheader: #8a8a8a;
+}
+
+/* Keep the favicon/theme-color in sync with the new accent (the
+   <meta name="theme-color"> in index.html still says #282c34; we
+   can't edit <head> meta cleanly without conflict, so brand.js
+   patches document-level meta tags at runtime). */
+
+/* --- Contextual badge coloring for code/tabs/processes ---
+   Low-specificity rules that glyphs/badges can opt into. We avoid
+   heavy-handed element selectors to stay safe across upstream UI
+   refactors. Anything more opinionated belongs inline per-widget. */
+[data-status="done"],
+[data-status="success"],
+.badge-success,
+.tag-success { color: var(--status-success); border-color: color-mix(in srgb, var(--status-success) 45%, transparent); }
+
+[data-status="running"],
+[data-status="info"],
+.badge-info,
+.tag-info { color: var(--status-info); border-color: color-mix(in srgb, var(--status-info) 45%, transparent); }
+
+[data-status="warning"],
+[data-status="planning"],
+.badge-warning,
+.tag-warning { color: var(--status-warning); border-color: color-mix(in srgb, var(--status-warning) 45%, transparent); }
+
+[data-status="error"],
+.badge-error,
+.tag-error { color: var(--status-error); border-color: color-mix(in srgb, var(--status-error) 45%, transparent); }
+
+[data-status="debug"],
+.badge-debug { color: var(--status-debug); border-color: color-mix(in srgb, var(--status-debug) 45%, transparent); }
+
+a, .linkish { color: var(--status-link); }
+
+/* Keep the dark theme's recording pulse in brand red */
+:root { --color-recording: var(--accent); --color-recording-hover: var(--accent-strong); }
